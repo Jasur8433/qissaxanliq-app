@@ -350,10 +350,7 @@
                     <option value="lirikalıq">Lirikalıq</option>
                   </select>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <input id="admStoryDuration" type="number" min="10" placeholder="Uzınlıǵı (sekund)" value="240" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
-                  <input id="admStorySource" type="text" placeholder="Derek" value="K. Paxratdinov miynetleri tiykarında" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
-                </div>
+                <input id="admStorySource" type="text" placeholder="Derek" value="K. Paxratdinov miynetleri tiykarında" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
                 <input id="admStoryAudioUrl" type="url" placeholder="Audio URL (MP3, ıqtiyarlı)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
                 <input id="admStoryVideoUrl" type="url" placeholder="YouTube siltemesi yamasa MP4 URL" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
                 <textarea id="admStoryDesc" rows="2" placeholder="Qısqasha túsindirme..." class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none"></textarea>
@@ -601,6 +598,10 @@
 
     function stopPlayer() {
       state.isPlaying = false;
+      const a = document.getElementById('realAudioEl');
+      if (a) {
+        try { a.pause(); } catch (e) {}
+      }
       if (state.timer) {
         clearInterval(state.timer);
         state.timer = null;
@@ -692,7 +693,7 @@
               </div>
               <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500">
                 <span class="px-1.5 py-0.5 rounded-md bg-[#c89632]/15 text-[#7c5915] font-semibold text-[10px]">${item.categoryLabel}</span>
-                <span class="flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${formatTime(item.durationSec)}</span>
+                <span class="story-dur flex items-center gap-0.5" data-dur-id="${item.id}"><i data-lucide="clock" class="w-3 h-3"></i>${item.durationSec > 0 ? formatTime(item.durationSec) : "--:--"}</span>
               </div>
             </div>
             <button class="bookmark-btn w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition ${isSaved ? 'bg-[#c89632]/20 text-[#b88424]' : 'bg-slate-100 text-slate-400'}" data-bm-id="${item.id}" aria-label="Saqlaw">
@@ -806,21 +807,29 @@
                 <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
               </button>
             </div>
-            ${story.audioUrl ? `<audio controls class="w-full mt-4" src="${story.audioUrl}"></audio>` : `<div class="mt-4 text-center text-[10px] text-white/65">Demo-pleer rejimi: Admin panelden MP3 siltemesi qosılsa, audio tikkeley oynaydı.</div>`}
+            ${story.audioUrl ? `<audio id="realAudioEl" preload="metadata" src="${story.audioUrl}" class="hidden"></audio><div id="audioErrorBox" class="hidden mt-3 px-3 py-2 rounded-xl bg-red-900/40 border border-red-400/40 text-[11px] text-red-100 text-center"></div>` : `<div class="mt-4 text-center text-[10px] text-white/65">Demo-pleer rejimi: Admin panelden ashıq MP3 siltemesi qosılsa, usı pleer tikkeley oynaydı.</div>`}
           </div>`;
       } else if (state.detailTab === 'video') {
         const ytEmbed = getYouTubeEmbedUrl(story.videoUrl);
         if (ytEmbed) {
+          const ytIdMatch = story.videoUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+          const ytWatchUrl = ytIdMatch ? 'https://www.youtube.com/watch?v=' + ytIdMatch[1] : story.videoUrl;
           tabBody = `
-            <div class="rounded-3xl overflow-hidden bg-[#063830] shadow-md">
-              <iframe
-                class="w-full aspect-video bg-black"
-                src="${ytEmbed}"
-                title="${story.title}"
-                frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-              ></iframe>
+            <div class="space-y-2.5">
+              <div class="rounded-3xl overflow-hidden bg-[#063830] shadow-md">
+                <iframe
+                  class="w-full aspect-video bg-black"
+                  src="${ytEmbed}"
+                  title="${story.title}"
+                  frameborder="0"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <a href="${ytWatchUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-2xl bg-[#063830] text-[#e7c572] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> YouTube-da ashıw
+              </a>
             </div>`;
         } else if (story.videoUrl) {
           tabBody = `
@@ -898,63 +907,147 @@
         });
       });
 
+      const audioEl = document.getElementById('realAudioEl');
+      const errBox = document.getElementById('audioErrorBox');
+      const sliderEl = document.getElementById('seekSlider');
+      const curLabelEl = document.getElementById('curTimeLabel');
+      const waveEl = document.getElementById('waveContainer');
       const playPauseBtn = document.getElementById('playPauseBtn');
-      if (playPauseBtn) {
-        playPauseBtn.addEventListener('click', () => {
-          haptic('light');
-          if (state.isPlaying) {
-            stopPlayer();
-          } else {
-            state.isPlaying = true;
-            state.playsCount += 1;
-            saveJSON('qissax_plays', state.playsCount);
-            updateCounters();
-            state.timer = setInterval(() => {
-              state.currentTime += state.playbackRate;
-              if (state.currentTime >= story.durationSec) {
-                state.currentTime = story.durationSec;
-                stopPlayer();
-                renderDetail();
-                return;
-              }
-              const slider = document.getElementById('seekSlider');
-              const label = document.getElementById('curTimeLabel');
-              if (slider) slider.value = Math.floor(state.currentTime);
-              if (label) label.textContent = formatTime(state.currentTime);
-            }, 1000);
+
+      function updatePlayVisual() {
+        if (waveEl) waveEl.classList.toggle('playing', state.isPlaying);
+        if (playPauseBtn) {
+          playPauseBtn.innerHTML = `<i data-lucide="${state.isPlaying ? 'pause' : 'play'}" class="w-6 h-6"></i>`;
+          lucide.createIcons();
+        }
+      }
+
+      if (audioEl) {
+        audioEl.playbackRate = state.playbackRate;
+        if (state.currentTime > 0 && isFinite(state.currentTime)) {
+          try { audioEl.currentTime = state.currentTime; } catch (e) {}
+        }
+        audioEl.addEventListener('loadedmetadata', () => {
+          if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+            story.durationSec = Math.floor(audioEl.duration);
+            story.durationDetected = true;
+            saveJSON('qissax_stories_v2', STORIES);
+            if (sliderEl) sliderEl.max = Math.floor(audioEl.duration);
+            const durWrap = sliderEl ? sliderEl.nextElementSibling : null;
+            if (durWrap && durWrap.children[1]) {
+              durWrap.children[1].textContent = formatTime(audioEl.duration);
+            }
           }
-          renderDetail();
+        });
+        audioEl.addEventListener('timeupdate', () => {
+          state.currentTime = audioEl.currentTime;
+          if (sliderEl) sliderEl.value = Math.floor(audioEl.currentTime);
+          if (curLabelEl) curLabelEl.textContent = formatTime(audioEl.currentTime);
+        });
+        audioEl.addEventListener('ended', () => {
+          state.isPlaying = false;
+          state.currentTime = 0;
+          updatePlayVisual();
+        });
+        audioEl.addEventListener('error', () => {
+          state.isPlaying = false;
+          updatePlayVisual();
+          if (errBox) {
+            errBox.classList.remove('hidden');
+            errBox.textContent = (story.audioUrl || '').includes('dash.cloudflare.com')
+              ? 'Bul Cloudflare kabinet siltemesi! R2 bucket sazlamalarınan pub-...r2.dev ashıq siltemesin qoyıń.'
+              : 'Audio fayl júklenbedi. Silteme ashıq MP3 ekenin tekseriń.';
+          }
         });
       }
 
-      const seekSlider = document.getElementById('seekSlider');
-      if (seekSlider) {
-        seekSlider.addEventListener('input', (e) => {
-          state.currentTime = Number(e.target.value);
-          const label = document.getElementById('curTimeLabel');
-          if (label) label.textContent = formatTime(state.currentTime);
+      if (playPauseBtn) {
+        playPauseBtn.addEventListener('click', () => {
+          haptic('light');
+          if (audioEl) {
+            if (state.isPlaying) {
+              audioEl.pause();
+              state.isPlaying = false;
+              updatePlayVisual();
+            } else {
+              if (errBox) errBox.classList.add('hidden');
+              audioEl.play().then(() => {
+                state.isPlaying = true;
+                state.playsCount += 1;
+                saveJSON('qissax_plays', state.playsCount);
+                updateCounters();
+                updatePlayVisual();
+              }).catch(() => {
+                state.isPlaying = false;
+                updatePlayVisual();
+                if (errBox) {
+                  errBox.classList.remove('hidden');
+                  errBox.textContent = (story.audioUrl || '').includes('dash.cloudflare.com')
+                    ? 'Bul Cloudflare kabinet siltemesi! R2 bucket sazlamalarınan pub-...r2.dev ashıq siltemesin qoyıń.'
+                    : 'Audio qoyılmadı. Silteme ashıq MP3 ekenin tekseriń.';
+                }
+              });
+            }
+          } else {
+            if (state.isPlaying) {
+              stopPlayer();
+              updatePlayVisual();
+            } else {
+              state.isPlaying = true;
+              state.playsCount += 1;
+              saveJSON('qissax_plays', state.playsCount);
+              updateCounters();
+              updatePlayVisual();
+              state.timer = setInterval(() => {
+                state.currentTime += state.playbackRate;
+                if (state.currentTime >= story.durationSec) {
+                  state.currentTime = story.durationSec;
+                  stopPlayer();
+                  updatePlayVisual();
+                  return;
+                }
+                if (sliderEl) sliderEl.value = Math.floor(state.currentTime);
+                if (curLabelEl) curLabelEl.textContent = formatTime(state.currentTime);
+              }, 1000);
+            }
+          }
+        });
+      }
+
+      if (sliderEl) {
+        sliderEl.addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          state.currentTime = val;
+          if (audioEl) {
+            try { audioEl.currentTime = val; } catch (err) {}
+          }
+          if (curLabelEl) curLabelEl.textContent = formatTime(val);
         });
       }
 
       const rewindBtn = document.getElementById('rewindBtn');
       if (rewindBtn) {
         rewindBtn.addEventListener('click', () => {
-          state.currentTime = Math.max(0, state.currentTime - 10);
-          const slider = document.getElementById('seekSlider');
-          const label = document.getElementById('curTimeLabel');
-          if (slider) slider.value = Math.floor(state.currentTime);
-          if (label) label.textContent = formatTime(state.currentTime);
+          const val = Math.max(0, state.currentTime - 10);
+          state.currentTime = val;
+          if (audioEl) {
+            try { audioEl.currentTime = val; } catch (err) {}
+          }
+          if (sliderEl) sliderEl.value = Math.floor(val);
+          if (curLabelEl) curLabelEl.textContent = formatTime(val);
         });
       }
 
       const forwardBtn = document.getElementById('forwardBtn');
       if (forwardBtn) {
         forwardBtn.addEventListener('click', () => {
-          state.currentTime = Math.min(story.durationSec, state.currentTime + 10);
-          const slider = document.getElementById('seekSlider');
-          const label = document.getElementById('curTimeLabel');
-          if (slider) slider.value = Math.floor(state.currentTime);
-          if (label) label.textContent = formatTime(state.currentTime);
+          const val = Math.min(story.durationSec, state.currentTime + 10);
+          state.currentTime = val;
+          if (audioEl) {
+            try { audioEl.currentTime = val; } catch (err) {}
+          }
+          if (sliderEl) sliderEl.value = Math.floor(val);
+          if (curLabelEl) curLabelEl.textContent = formatTime(val);
         });
       }
 
@@ -964,6 +1057,7 @@
           const rates = [1, 1.25, 1.5, 2];
           const nextIdx = (rates.indexOf(state.playbackRate) + 1) % rates.length;
           state.playbackRate = rates[nextIdx];
+          if (audioEl) audioEl.playbackRate = state.playbackRate;
           speedBtn.textContent = state.playbackRate + 'x';
         });
       }
@@ -1129,7 +1223,6 @@
             document.getElementById('admStoryTitle').value = s.title;
             document.getElementById('admStoryPerformer').value = s.performer || '';
             document.getElementById('admStoryCategory').value = s.category || 'ayyemgi';
-            document.getElementById('admStoryDuration').value = s.durationSec || 240;
             document.getElementById('admStorySource').value = s.source || '';
             document.getElementById('admStoryAudioUrl').value = s.audioUrl || '';
             document.getElementById('admStoryVideoUrl').value = s.videoUrl || '';
@@ -1189,7 +1282,6 @@
       document.getElementById('admStoryVideoUrl').value = '';
       document.getElementById('admStoryDesc').value = '';
       document.getElementById('admStoryText').value = '';
-      document.getElementById('admStoryDuration').value = '240';
     }
 
     document.getElementById('adminLoginBtn').addEventListener('click', () => {
@@ -1220,17 +1312,76 @@
 
     document.getElementById('cancelEditStoryBtn').addEventListener('click', clearStoryForm);
 
+    const durationProbeCache = {};
+    function probeAudioDuration(url, onDone) {
+      if (!url || url.includes('dash.cloudflare.com')) return;
+      if (durationProbeCache[url]) {
+        onDone(durationProbeCache[url]);
+        return;
+      }
+      try {
+        const probe = new Audio();
+        probe.preload = 'metadata';
+        const cleanup = () => {
+          probe.removeAttribute('src');
+          probe.load();
+        };
+        probe.addEventListener('loadedmetadata', () => {
+          if (isFinite(probe.duration) && probe.duration > 0) {
+            const sec = Math.floor(probe.duration);
+            durationProbeCache[url] = sec;
+            onDone(sec);
+          }
+          cleanup();
+        }, { once: true });
+        probe.addEventListener('error', cleanup, { once: true });
+        probe.src = url;
+      } catch (e) {}
+    }
+
+    function autoProbeCatalogDurations() {
+      STORIES.forEach(item => {
+        if (item.audioUrl && (!item.durationDetected || !item.durationSec)) {
+          probeAudioDuration(item.audioUrl, (sec) => {
+            item.durationSec = sec;
+            item.durationDetected = true;
+            saveJSON('qissax_stories_v2', STORIES);
+            const badge = document.querySelector(`.story-dur[data-dur-id="${item.id}"]`);
+            if (badge) {
+              badge.innerHTML = `<i data-lucide="clock" class="w-3 h-3"></i>${formatTime(sec)}`;
+              lucide.createIcons();
+            }
+          });
+        }
+      });
+    }
+
+    const admAudioUrlInput = document.getElementById('admStoryAudioUrl');
+    if (admAudioUrlInput) {
+      admAudioUrlInput.addEventListener('change', () => {
+        const url = admAudioUrlInput.value.trim();
+        probeAudioDuration(url, (sec) => {
+          showToast('Audio uzınlıǵı anıqlandı: ' + formatTime(sec));
+        });
+      });
+    }
+
     document.getElementById('saveStoryBtn').addEventListener('click', () => {
       const title = document.getElementById('admStoryTitle').value.trim();
       if (!title) { showToast('Shıǵarma atasın jazıń'); return; }
       const cat = document.getElementById('admStoryCategory').value;
+      const rawAudioUrl = document.getElementById('admStoryAudioUrl').value.trim();
+      if (rawAudioUrl.includes('dash.cloudflare.com')) {
+        showToast('Cloudflare kabinet emes, pub-...r2.dev siltemesin qoyıń!');
+      }
       const obj = {
         id: state.editingStoryId || (Math.max(0, ...STORIES.map(s => s.id)) + 1),
         title,
         performer: document.getElementById('admStoryPerformer').value.trim() || 'Atqarıwshı belgilenbekte',
         category: cat,
         categoryLabel: cat === 'lirikalıq' ? 'Lirikalıq' : 'Áyyemgi gúrriń',
-        durationSec: Math.max(10, Number(document.getElementById('admStoryDuration').value) || 240),
+        durationSec: durationProbeCache[rawAudioUrl] || (state.editingStoryId ? ((STORIES.find(x => x.id === state.editingStoryId) || {}).durationSec || 0) : 0),
+        durationDetected: Boolean(durationProbeCache[rawAudioUrl]),
         source: document.getElementById('admStorySource').value.trim() || 'K. Paxratdinov miynetleri tiykarında',
         audioUrl: document.getElementById('admStoryAudioUrl').value.trim(),
         videoUrl: document.getElementById('admStoryVideoUrl').value.trim(),
@@ -1249,6 +1400,7 @@
       renderAdminLists();
       renderStories();
       updateCounters();
+      autoProbeCatalogDurations();
     });
 
     document.getElementById('saveEventBtn').addEventListener('click', () => {
@@ -1343,6 +1495,7 @@
         renderStories();
         renderEvents();
         if (isAdminUser) renderAdminLists();
+        autoProbeCatalogDurations();
       } catch (e) {
         // Fallback silently to localStorage / DEFAULT_STORIES if data.json is absent
       }
@@ -1355,6 +1508,7 @@
     updateDeepLink();
     lucide.createIcons();
     loadSharedData();
+    autoProbeCatalogDurations();
   </script>
 </body>
 </html>
