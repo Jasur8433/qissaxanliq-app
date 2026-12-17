@@ -141,7 +141,7 @@
           <!-- QUICK STATS STRIP -->
           <div class="grid grid-cols-3 gap-2 mb-4">
             <div class="bg-[#fffdf7] gold-border rounded-2xl p-2.5 text-center shadow-sm">
-              <div class="text-base font-extrabold text-[#063830]">10</div>
+              <div id="miniStoriesCount" class="text-base font-extrabold text-[#063830]">10</div>
               <div class="text-[10px] text-slate-600 font-medium">Shıǵarma</div>
             </div>
             <div class="bg-[#fffdf7] gold-border rounded-2xl p-2.5 text-center shadow-sm">
@@ -171,7 +171,7 @@
           <!-- FILTER CHIPS -->
           <div id="filterBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
             <button data-filter="all" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold emerald-gradient text-white shadow-sm">
-              Bárshesi (10)
+              <span id="filterAllLabel">Bárshesi (10)</span>
             </button>
             <button data-filter="ayyemgi" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#fffdf7] gold-border text-[#063830]">
               Áyyemgi gúrrińler
@@ -275,76 +275,170 @@
         </div>
       </section>
 
-      <!-- VIEW: KPI & QR DEEP-LINK GENERATOR -->
+      <!-- VIEW: ADMIN PANEL (WITH KPI, QR, CRUD) -->
       <section id="view-stats" class="hidden px-4 pt-4 pb-6 space-y-4">
-        <div class="emerald-gradient text-white rounded-3xl p-4 shadow-md">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <div class="text-[11px] uppercase tracking-wider text-[#e7c572] font-bold">Grant KPI maqseti</div>
-              <div class="text-2xl font-extrabold mt-0.5">10 000+ jas</div>
-            </div>
-            <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center">
-              <i data-lucide="trending-up" class="w-6 h-6 text-[#e7c572]"></i>
-            </div>
+        <!-- ADMIN PIN LOCK -->
+        <div id="adminLockCard" class="bg-[#fffdf7] gold-border rounded-3xl p-5 shadow-sm text-center">
+          <div class="w-12 h-12 rounded-2xl emerald-gradient text-[#e7c572] flex items-center justify-center mx-auto mb-3 shadow-sm">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
           </div>
-          <p class="text-[11px] text-white/80 mb-3">Bul sessiyadaǵı aktivlik (real kórsetkishler Telegram-bot SQLite bazasında jıynaladı):</p>
-          <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
-            <div id="kpiProgressBar" class="h-full gold-btn rounded-full transition-all duration-300" style="width: 4%"></div>
-          </div>
-          <div class="flex justify-between text-[11px] text-[#e7c572] mt-2 font-medium">
-            <span id="kpiPlaysLabel">Sessiya tıńlawları: 0</span>
-            <span id="kpiSavedLabel">Saqlanǵan: 0</span>
-          </div>
-        </div>
-
-        <!-- DEEP-LINK GENERATOR -->
-        <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm">
-          <div class="flex items-center gap-2 mb-1">
-            <i data-lucide="qr-code" class="w-4 h-4 text-[#b88424]"></i>
-            <h3 class="text-sm font-extrabold text-[#063830]">QR / Deep-link generatorı</h3>
-          </div>
-          <p class="text-xs text-slate-600 mb-3">
-            Hár bir mektep yamasa liceydegi keshe ushın bólek silteme jaratıń — bot qaysı orınnan qansha paydalanıwshı kelgenin avtomatik esaplaydı.
-          </p>
-
-          <label class="block text-[11px] font-semibold text-[#063830] mb-1" for="botUsernameInput">Bot username (@-sız)</label>
+          <h2 class="text-base font-extrabold text-[#063830]">Admin panel</h2>
+          <p class="text-xs text-slate-600 mt-1 mb-4">Shıǵarmalar, kesheler hám KPI statistikasın basqarıw ushın PIN-kodtı kirgiziń.</p>
           <input
-            id="botUsernameInput"
-            type="text"
-            value="qaraqalpaq_qissaxanliq_bot"
-            class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border text-xs font-medium mb-3 focus:outline-none focus:ring-2 focus:ring-[#c89632]/40"
+            id="adminPinInput"
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="PIN-kod (demo: 1234)"
+            class="w-full max-w-[220px] mx-auto block text-center tracking-widest px-4 py-2.5 rounded-2xl bg-[#faf5e8] gold-border text-sm font-bold mb-3 focus:outline-none focus:ring-2 focus:ring-[#c89632]/45"
           />
-
-          <label class="block text-[11px] font-semibold text-[#063830] mb-1" for="sourceCodeInput">Derek / mektep kodı</label>
-          <input
-            id="sourceCodeInput"
-            type="text"
-            value="mektep_12"
-            placeholder="Mısalı: licey_nukus"
-            class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border text-xs font-medium mb-3 focus:outline-none focus:ring-2 focus:ring-[#c89632]/40"
-          />
-
-          <div class="rounded-2xl bg-[#063830] text-[#e7c572] p-3 text-xs font-mono break-all mb-3" id="generatedLinkBox">
-            https://t.me/qaraqalpaq_qissaxanliq_bot?start=mektep_12
-          </div>
-
-          <button id="copyDeepLinkBtn" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            <span>Siltemeni kóshirip alıw</span>
+          <div id="adminPinError" class="hidden text-xs text-red-600 font-semibold mb-2">PIN-kod nadurıs!</div>
+          <button id="adminLoginBtn" class="w-full max-w-[220px] mx-auto py-2.5 rounded-2xl gold-btn text-xs font-bold shadow-sm active:scale-[0.98] transition">
+            Kiriw
           </button>
+          <p class="text-[10px] text-slate-400 mt-3">Demo PIN: <b>1234</b> (ózgerisler usı qurılmanıń yadında saqlanadı).</p>
         </div>
 
-        <!-- BOT COMMANDS -->
-        <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm">
-          <h3 class="text-sm font-extrabold text-[#063830] mb-2">Admin buyrıqları</h3>
-          <div class="space-y-2 text-xs text-slate-700">
-            <div class="flex items-center justify-between bg-[#faf5e8] rounded-xl px-3 py-2">
-              <code class="font-bold text-[#063830]">/stats</code>
-              <span class="text-[11px] text-slate-500">Unikal paydalanıwshılar hám QR esabatı</span>
+        <!-- ADMIN WORKSPACE (VISIBLE AFTER UNLOCK) -->
+        <div id="adminWorkspace" class="hidden space-y-4">
+          <div class="emerald-gradient text-white rounded-3xl p-4 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-[#e7c572] font-bold">Grant KPI maqseti</div>
+                <div class="text-2xl font-extrabold mt-0.5">10 000+ jas</div>
+              </div>
+              <button id="adminLockBtn" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold text-[#e7c572] flex items-center gap-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i> Jabıw
+              </button>
             </div>
-            <div class="flex items-center justify-between bg-[#faf5e8] rounded-xl px-3 py-2">
-              <code class="font-bold text-[#063830]">Audio/Video</code>
-              <span class="text-[11px] text-slate-500">Tayyar file_id kodın alıw</span>
+            <p class="text-[11px] text-white/80 mb-3">Bul sessiyadaǵı aktivlik:</p>
+            <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+              <div id="kpiProgressBar" class="h-full gold-btn rounded-full transition-all duration-300" style="width: 4%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-[#e7c572] mt-2 font-medium">
+              <span id="kpiPlaysLabel">Sessiya tıńlawları: 0</span>
+              <span id="kpiSavedLabel">Saqlanǵan: 0</span>
+            </div>
+          </div>
+
+          <!-- ADMIN SUB-TABS -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#efe7d3]">
+            <button data-atab="stories" class="atab-btn py-2 rounded-xl text-xs font-bold bg-[#063830] text-[#e7c572] shadow-sm">
+              Shıǵarmalar
+            </button>
+            <button data-atab="events" class="atab-btn py-2 rounded-xl text-xs font-bold text-[#063830]/75">
+              Kesheler
+            </button>
+            <button data-atab="qr" class="atab-btn py-2 rounded-xl text-xs font-bold text-[#063830]/75">
+              QR / Eksport
+            </button>
+          </div>
+
+          <!-- ADMIN SUB-PANEL: STORIES CRUD -->
+          <div id="adminPanel-stories" class="space-y-3">
+            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 id="storyFormHeading" class="text-sm font-extrabold text-[#063830]">➕ Jańa shıǵarma qosıw</h3>
+                <button id="cancelEditStoryBtn" class="hidden text-[11px] font-bold text-red-600">Biykar etiw</button>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <input id="admStoryTitle" type="text" placeholder="Ataması (mısalı: 11-qıssa)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="admStoryPerformer" type="text" placeholder="Atqarıwshı atı" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                  <select id="admStoryCategory" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none">
+                    <option value="ayyemgi">Áyyemgi gúrriń</option>
+                    <option value="lirikalıq">Lirikalıq</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="admStoryDuration" type="number" min="10" placeholder="Uzınlıǵı (sekund)" value="240" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                  <input id="admStorySource" type="text" placeholder="Derek" value="K. Paxratdinov miynetleri tiykarında" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                </div>
+                <input id="admStoryAudioUrl" type="url" placeholder="Audio URL (MP3, ıqtiyarlı)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                <input id="admStoryVideoUrl" type="url" placeholder="Video URL (MP4, ıqtiyarlı)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                <textarea id="admStoryDesc" rows="2" placeholder="Qısqasha túsindirme..." class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none"></textarea>
+                <textarea id="admStoryText" rows="3" placeholder="Shıǵarma teksti..." class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none"></textarea>
+                <button id="saveStoryBtn" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-bold shadow-sm active:scale-[0.98] transition">
+                  Saqlaw
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm">
+              <div class="text-xs font-extrabold text-[#063830] mb-2">Mavjud shıǵarmalar</div>
+              <div id="adminStoriesList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- ADMIN SUB-PANEL: EVENTS CRUD -->
+          <div id="adminPanel-events" class="hidden space-y-3">
+            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm space-y-2.5 text-xs">
+              <h3 class="text-sm font-extrabold text-[#063830]">➕ Jańa keshe qosıw</h3>
+              <input id="admEvTitle" type="text" placeholder="Ataması (mısalı: 12-mektep keshesi)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+              <input id="admEvPlace" type="text" placeholder="Orın / mánzil" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="admEvDate" type="text" placeholder="Sánesi (25-dekabr, 14:00)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                <input id="admEvTag" type="text" placeholder="QR teg (mektep_12)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+              </div>
+              <button id="saveEventBtn" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-bold shadow-sm active:scale-[0.98] transition">
+                Kesheni qosıw
+              </button>
+            </div>
+            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm">
+              <div class="text-xs font-extrabold text-[#063830] mb-2">Kesheler dizimi</div>
+              <div id="adminEventsList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- ADMIN SUB-PANEL: QR DEEP-LINK & EXPORT -->
+          <div id="adminPanel-qr" class="hidden space-y-3">
+            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm">
+              <div class="flex items-center gap-2 mb-1">
+                <i data-lucide="qr-code" class="w-4 h-4 text-[#b88424]"></i>
+                <h3 class="text-sm font-extrabold text-[#063830]">QR / Deep-link generatorı</h3>
+              </div>
+              <p class="text-xs text-slate-600 mb-3">
+                Hár bir mektep yamasa liceydegi keshe ushın bólek silteme jaratıń — bot qaysı orınnan qansha paydalanıwshı kelgenin avtomatik esaplaydı.
+              </p>
+
+              <label class="block text-[11px] font-semibold text-[#063830] mb-1" for="botUsernameInput">Bot username (@-sız)</label>
+              <input
+                id="botUsernameInput"
+                type="text"
+                value="qaraqalpaq_qissaxanliq_bot"
+                class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border text-xs font-medium mb-3 focus:outline-none focus:ring-2 focus:ring-[#c89632]/40"
+              />
+
+              <label class="block text-[11px] font-semibold text-[#063830] mb-1" for="sourceCodeInput">Derek / mektep kodı</label>
+              <input
+                id="sourceCodeInput"
+                type="text"
+                value="mektep_12"
+                placeholder="Mısalı: licey_nukus"
+                class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border text-xs font-medium mb-3 focus:outline-none focus:ring-2 focus:ring-[#c89632]/40"
+              />
+
+              <div class="rounded-2xl bg-[#063830] text-[#e7c572] p-3 text-xs font-mono break-all mb-3" id="generatedLinkBox">
+                https://t.me/qaraqalpaq_qissaxanliq_bot?start=mektep_12
+              </div>
+
+              <button id="copyDeepLinkBtn" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Siltemeni kóshirip alıw</span>
+              </button>
+            </div>
+
+            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm space-y-2">
+              <div class="text-sm font-extrabold text-[#063830]">Rezerv kóshirme (JSON)</div>
+              <p class="text-xs text-slate-600">Shıǵarmalar hám kesheler dizimin kóshirip alıw yamasa dáslepki halatına qaytarıw.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="copyJsonBackupBtn" class="py-2.5 rounded-2xl bg-[#063830] text-[#e7c572] text-xs font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON kóshiriw
+                </button>
+                <button id="resetDemoDataBtn" class="py-2.5 rounded-2xl bg-[#faf5e8] gold-border text-[#063830] text-xs font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Qayta tiklew
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -353,7 +447,7 @@
 
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#fffdf7]/95 backdrop-blur-md border-t border-[#c89632]/25 px-2 pt-2 nav-safe shadow-[0_-6px_20px_rgba(6,56,48,0.08)]">
-      <div class="grid grid-cols-4 gap-1">
+      <div id="bottomNavGrid" class="grid grid-cols-3 gap-1">
         <button data-tab="catalog" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-[#063830] bg-[#c89632]/15 font-bold">
           <i data-lucide="headphones" class="w-5 h-5"></i>
           <span class="text-[10px]">Qıssalar</span>
@@ -366,9 +460,9 @@
           <i data-lucide="book-open" class="w-5 h-5"></i>
           <span class="text-[10px]">Joybar</span>
         </button>
-        <button data-tab="stats" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500 font-medium">
-          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-          <span class="text-[10px]">QR / KPI</span>
+        <button id="adminTabBtn" data-tab="stats" class="tab-btn hidden flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500 font-medium">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+          <span class="text-[10px]">Admin</span>
         </button>
       </div>
     </nav>
@@ -398,7 +492,7 @@
     }
 
     // 10 story slots aligned with Slide 6 ("10 áyyemgi gúrriń") & Slide 3 ("namalı qosıqlar hám lirikalıq shıǵarmalar")
-    const STORIES = [
+    const DEFAULT_STORIES = [
       { id: 1, title: "1-qıssa (úlgi №1)", category: "ayyemgi", categoryLabel: "Áyyemgi gúrriń", durationSec: 265, performer: "Atqarıwshı belgilenbekte", source: "K. Paxratdinov miynetleri tiykarında", desc: "Muzıka ásbaplarısız, taza hawaz hám intonaciya menen atqarılatuǵın birinshi saylandı úlgi.", text: "Bul jerge 1-shıǵarmanıń tolıq teksti jaylastırıladı.\n\nQıssaxanlıq ónerinde sózdiń anıq aytılıwı, hawazdıń tınıqlıǵı hám tıńlawshıǵa jetkeriletuǵın kórkem intonaciya eń tiykarǵı orında turadı." },
       { id: 2, title: "2-qıssa (úlgi №2)", category: "ayyemgi", categoryLabel: "Áyyemgi gúrriń", durationSec: 310, performer: "Atqarıwshı belgilenbekte", source: "K. Paxratdinov miynetleri tiykarında", desc: "Áyyemgi qaraqalpaq awızeki sóz óneriniń ekinshi sanlastırılatuǵın úlgisi.", text: "Bul jerge 2-shıǵarmanıń tolıq teksti jaylastırıladı.\n\nAudio hám video jazbalar tayar bolǵanda, olar usı kartaǵa tikkeley qosıladı." },
       { id: 3, title: "3-qıssa (úlgi №3)", category: "ayyemgi", categoryLabel: "Áyyemgi gúrriń", durationSec: 240, performer: "Atqarıwshı belgilenbekte", source: "K. Paxratdinov miynetleri tiykarında", desc: "Taza hawazdaǵı dástúriy gúrrińler toplamınan úlgi.", text: "Bul jerge 3-shıǵarmanıń teksti jaylastırıladı." },
@@ -411,7 +505,7 @@
       { id: 10, title: "10-shıǵarma (qıssaxanlıq úlgi)", category: "lirikalıq", categoryLabel: "Lirikalıq", durationSec: 270, performer: "Atqarıwshı belgilenbekte", source: "K. Paxratdinov miynetleri tiykarında", desc: "Toplamdı juwmaqlawshı 10-sanlı audiovizual úlgi.", text: "Bul jerge 10-shıǵarmanıń teksti jaylastırıladı." },
     ];
 
-    const EVENTS = [
+    const DEFAULT_EVENTS = [
       { id: 1, title: "1-ushırasıw: Mektep oqıwshıları menen", place: "Nókis qalası (shártnama tiykarında anıqlanadı)", date: "Keste tez arada járiyalanadı", tag: "mektep_1" },
       { id: 2, title: "2-ushırasıw: Akademiyalıq licey", place: "Nókis qalası (shártnama tiykarında anıqlanadı)", date: "Keste tez arada járiyalanadı", tag: "licey_1" },
       { id: 3, title: "3-ushırasıw: Jaslar ushın ashıq keshe", place: "Orın anıqlanbaqta", date: "Keste tez arada járiyalanadı", tag: "ashıq_keshe" },
@@ -430,6 +524,15 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
+    let STORIES = loadJSON('qissax_stories_v2', DEFAULT_STORIES);
+    let EVENTS = loadJSON('qissax_events_v2', DEFAULT_EVENTS);
+    const ADMIN_IDS = [6363043543];
+    const tgUserId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
+      ? Number(tg.initDataUnsafe.user.id)
+      : null;
+    const isAdminUser = tgUserId !== null && ADMIN_IDS.includes(tgUserId);
+    const ADMIN_PIN = '1234';
+
     const state = {
       tab: 'catalog',
       filter: 'all',
@@ -440,6 +543,9 @@
       savedIds: loadJSON('qissaxan_saved', []),
       rsvpIds: loadJSON('qissax_rsvp', []),
       playsCount: loadJSON('qissax_plays', 0),
+      adminUnlocked: false,
+      adminTab: 'stories',
+      editingStoryId: null,
       // Demo player state
       isPlaying: false,
       currentTime: 0,
@@ -497,6 +603,10 @@
     }
 
     function updateCounters() {
+      const sc = document.getElementById('miniStoriesCount');
+      if (sc) sc.textContent = STORIES.length;
+      const fal = document.getElementById('filterAllLabel');
+      if (fal) fal.textContent = 'Bárshesi (' + STORIES.length + ')';
       document.getElementById('miniSavedCount').textContent = state.savedIds.length;
       document.getElementById('miniPlaysCount').textContent = state.playsCount;
       document.getElementById('kpiPlaysLabel').textContent = 'Sessiya tıńlawları: ' + state.playsCount;
@@ -506,6 +616,9 @@
     }
 
     function switchTab(tabName) {
+      if (tabName === 'stats' && !isAdminUser) {
+        return;
+      }
       stopPlayer();
       state.tab = tabName;
       state.activeStoryId = null;
@@ -676,23 +789,28 @@
                 <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
               </button>
             </div>
-            <div class="mt-4 text-center text-[10px] text-white/65">
-              Demo-pleer rejimi: real MP3 jazba júklengende <code class="text-[#e7c572]">&lt;audio&gt;</code> aǵımı qosıladı.
-            </div>
+            ${story.audioUrl ? `<audio controls class="w-full mt-4" src="${story.audioUrl}"></audio>` : `<div class="mt-4 text-center text-[10px] text-white/65">Demo-pleer rejimi: Admin panelden MP3 siltemesi qosılsa, audio tikkeley oynaydı.</div>`}
           </div>`;
       } else if (state.detailTab === 'video') {
-        tabBody = `
-          <div class="rounded-3xl overflow-hidden bg-[#063830] text-white shadow-md">
-            <div class="aspect-video relative flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#063830] to-[#0d5a4d]">
-              <div class="w-14 h-14 rounded-full bg-[#e7c572]/20 border border-[#e7c572]/50 flex items-center justify-center mb-3">
-                <i data-lucide="video" class="w-7 h-7 text-[#e7c572]"></i>
+        if (story.videoUrl) {
+          tabBody = `
+            <div class="rounded-3xl overflow-hidden bg-[#063830] shadow-md">
+              <video controls class="w-full aspect-video bg-black" src="${story.videoUrl}"></video>
+            </div>`;
+        } else {
+          tabBody = `
+            <div class="rounded-3xl overflow-hidden bg-[#063830] text-white shadow-md">
+              <div class="aspect-video relative flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#063830] to-[#0d5a4d]">
+                <div class="w-14 h-14 rounded-full bg-[#e7c572]/20 border border-[#e7c572]/50 flex items-center justify-center mb-3">
+                  <i data-lucide="video" class="w-7 h-7 text-[#e7c572]"></i>
+                </div>
+                <div class="text-sm font-bold">${story.title} — Video jazba</div>
+                <div class="text-[11px] text-white/75 mt-1 max-w-xs">
+                  Admin panel arqalı MP4 siltemesin qossańız, video bul jerde tikkeley qoyıladı.
+                </div>
               </div>
-              <div class="text-sm font-bold">${story.title} — Video jazba</div>
-              <div class="text-[11px] text-white/75 mt-1 max-w-xs">
-                Professional video jazba tayar bolǵanda, bul jerge tikkeley MP4 yamasa Telegram video aǵımı qosıladı.
-              </div>
-            </div>
-          </div>`;
+            </div>`;
+        }
       } else {
         tabBody = `
           <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm">
@@ -939,6 +1057,224 @@
       const link = document.getElementById('generatedLinkBox').textContent.trim();
       copyText(link, 'Deep-link siltemesi kóshirip alındı');
     });
+
+    // Admin Panel logic
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      ['stories', 'events', 'qr'].forEach(t => {
+        document.getElementById('adminPanel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.atab-btn').forEach(btn => {
+        const active = btn.dataset.atab === tab;
+        btn.className = 'atab-btn py-2 rounded-xl text-xs font-bold transition ' +
+          (active ? 'bg-[#063830] text-[#e7c572] shadow-sm' : 'text-[#063830]/75');
+      });
+      lucide.createIcons();
+    }
+
+    function renderAdminLists() {
+      const sList = document.getElementById('adminStoriesList');
+      if (sList) {
+        sList.innerHTML = STORIES.map(s => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#faf5e8] gold-border">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#063830] truncate">${s.title}</div>
+              <div class="text-[10px] text-slate-500">${s.categoryLabel} • ${formatTime(s.durationSec)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-edit-sid="${s.id}" class="adm-edit-story px-2.5 py-1.5 rounded-lg bg-[#063830] text-[#e7c572] text-[10px] font-bold">Ózgertiw</button>
+              <button data-del-sid="${s.id}" class="adm-del-story p-1.5 rounded-lg bg-red-50 text-red-600" aria-label="Óshiriw">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>`).join('') || '<div class="text-xs text-slate-400">Shıǵarma joq.</div>';
+
+        sList.querySelectorAll('.adm-edit-story').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = STORIES.find(x => x.id === Number(btn.dataset.editSid));
+            if (!s) return;
+            state.editingStoryId = s.id;
+            document.getElementById('storyFormHeading').textContent = '✏️ Shıǵarmanı ózgertiw';
+            document.getElementById('cancelEditStoryBtn').classList.remove('hidden');
+            document.getElementById('admStoryTitle').value = s.title;
+            document.getElementById('admStoryPerformer').value = s.performer || '';
+            document.getElementById('admStoryCategory').value = s.category || 'ayyemgi';
+            document.getElementById('admStoryDuration').value = s.durationSec || 240;
+            document.getElementById('admStorySource').value = s.source || '';
+            document.getElementById('admStoryAudioUrl').value = s.audioUrl || '';
+            document.getElementById('admStoryVideoUrl').value = s.videoUrl || '';
+            document.getElementById('admStoryDesc').value = s.desc || '';
+            document.getElementById('admStoryText').value = s.text || '';
+            showToast('Ózgertiw ushın maǵlıwmatlar júklendi');
+          });
+        });
+
+        sList.querySelectorAll('.adm-del-story').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.delSid);
+            STORIES = STORIES.filter(x => x.id !== id);
+            saveJSON('qissax_stories_v2', STORIES);
+            renderAdminLists();
+            renderStories();
+            updateCounters();
+            showToast('Shıǵarma óshirildi');
+          });
+        });
+      }
+
+      const eList = document.getElementById('adminEventsList');
+      if (eList) {
+        eList.innerHTML = EVENTS.map(ev => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#faf5e8] gold-border">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#063830] truncate">${ev.title}</div>
+              <div class="text-[10px] text-slate-500">${ev.date} • ?start=${ev.tag}</div>
+            </div>
+            <button data-del-eid="${ev.id}" class="adm-del-event p-1.5 rounded-lg bg-red-50 text-red-600 shrink-0" aria-label="Óshiriw">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>`).join('') || '<div class="text-xs text-slate-400">Keshe joq.</div>';
+
+        eList.querySelectorAll('.adm-del-event').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.delEid);
+            EVENTS = EVENTS.filter(x => x.id !== id);
+            saveJSON('qissax_events_v2', EVENTS);
+            renderAdminLists();
+            renderEvents();
+            showToast('Keshe óshirildi');
+          });
+        });
+      }
+      lucide.createIcons();
+    }
+
+    function clearStoryForm() {
+      state.editingStoryId = null;
+      document.getElementById('storyFormHeading').textContent = '➕ Jańa shıǵarma qosıw';
+      document.getElementById('cancelEditStoryBtn').classList.add('hidden');
+      document.getElementById('admStoryTitle').value = '';
+      document.getElementById('admStoryPerformer').value = '';
+      document.getElementById('admStoryAudioUrl').value = '';
+      document.getElementById('admStoryVideoUrl').value = '';
+      document.getElementById('admStoryDesc').value = '';
+      document.getElementById('admStoryText').value = '';
+      document.getElementById('admStoryDuration').value = '240';
+    }
+
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin === ADMIN_PIN) {
+        state.adminUnlocked = true;
+        document.getElementById('adminPinError').classList.add('hidden');
+        document.getElementById('adminLockCard').classList.add('hidden');
+        document.getElementById('adminWorkspace').classList.remove('hidden');
+        document.getElementById('adminPinInput').value = '';
+        renderAdminLists();
+        updateCounters();
+        haptic('light');
+      } else {
+        document.getElementById('adminPinError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('adminLockBtn').addEventListener('click', () => {
+      state.adminUnlocked = false;
+      document.getElementById('adminWorkspace').classList.add('hidden');
+      document.getElementById('adminLockCard').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.atab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchAdminTab(btn.dataset.atab));
+    });
+
+    document.getElementById('cancelEditStoryBtn').addEventListener('click', clearStoryForm);
+
+    document.getElementById('saveStoryBtn').addEventListener('click', () => {
+      const title = document.getElementById('admStoryTitle').value.trim();
+      if (!title) { showToast('Shıǵarma atasın jazıń'); return; }
+      const cat = document.getElementById('admStoryCategory').value;
+      const obj = {
+        id: state.editingStoryId || (Math.max(0, ...STORIES.map(s => s.id)) + 1),
+        title,
+        performer: document.getElementById('admStoryPerformer').value.trim() || 'Atqarıwshı belgilenbekte',
+        category: cat,
+        categoryLabel: cat === 'lirikalıq' ? 'Lirikalıq' : 'Áyyemgi gúrriń',
+        durationSec: Math.max(10, Number(document.getElementById('admStoryDuration').value) || 240),
+        source: document.getElementById('admStorySource').value.trim() || 'K. Paxratdinov miynetleri tiykarında',
+        audioUrl: document.getElementById('admStoryAudioUrl').value.trim(),
+        videoUrl: document.getElementById('admStoryVideoUrl').value.trim(),
+        desc: document.getElementById('admStoryDesc').value.trim() || 'Muzıka ásbaplarısız taza hawazda atqarılǵan úlgi.',
+        text: document.getElementById('admStoryText').value.trim() || 'Tekst qosılmaǵan.',
+      };
+      if (state.editingStoryId) {
+        STORIES = STORIES.map(s => s.id === state.editingStoryId ? obj : s);
+        showToast('Shıǵarma jańalandı');
+      } else {
+        STORIES.push(obj);
+        showToast('Jańa shıǵarma qosıldı');
+      }
+      saveJSON('qissax_stories_v2', STORIES);
+      clearStoryForm();
+      renderAdminLists();
+      renderStories();
+      updateCounters();
+    });
+
+    document.getElementById('saveEventBtn').addEventListener('click', () => {
+      const title = document.getElementById('admEvTitle').value.trim();
+      if (!title) { showToast('Keshe atasın jazıń'); return; }
+      EVENTS.push({
+        id: Math.max(0, ...EVENTS.map(e => e.id)) + 1,
+        title,
+        place: document.getElementById('admEvPlace').value.trim() || 'Orın anıqlanbaqta',
+        date: document.getElementById('admEvDate').value.trim() || 'Keste tez arada',
+        tag: (document.getElementById('admEvTag').value.trim() || 'keshe').replace(/\s+/g, '_'),
+      });
+      saveJSON('qissax_events_v2', EVENTS);
+      document.getElementById('admEvTitle').value = '';
+      document.getElementById('admEvPlace').value = '';
+      document.getElementById('admEvDate').value = '';
+      document.getElementById('admEvTag').value = '';
+      renderAdminLists();
+      renderEvents();
+      showToast('Keshe qosıldı');
+    });
+
+    document.getElementById('copyJsonBackupBtn').addEventListener('click', () => {
+      const backup = JSON.stringify({ stories: STORIES, events: EVENTS }, null, 2);
+      copyText(backup, 'JSON rezerv kóshirme alındı');
+    });
+
+    document.getElementById('resetDemoDataBtn').addEventListener('click', () => {
+      STORIES = JSON.parse(JSON.stringify(DEFAULT_STORIES));
+      EVENTS = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+      saveJSON('qissax_stories_v2', STORIES);
+      saveJSON('qissax_events_v2', EVENTS);
+      renderAdminLists();
+      renderStories();
+      renderEvents();
+      updateCounters();
+      showToast('Dáslepki úlgi qayta tiklendi');
+    });
+
+    // Show Admin tab strictly for allowed Telegram ID
+    if (isAdminUser) {
+      const navGrid = document.getElementById('bottomNavGrid');
+      const admBtn = document.getElementById('adminTabBtn');
+      if (navGrid) {
+        navGrid.classList.remove('grid-cols-3');
+        navGrid.classList.add('grid-cols-4');
+      }
+      if (admBtn) {
+        admBtn.classList.remove('hidden');
+        admBtn.classList.add('flex');
+      }
+      state.adminUnlocked = true;
+      document.getElementById('adminLockCard').classList.add('hidden');
+      document.getElementById('adminWorkspace').classList.remove('hidden');
+      renderAdminLists();
+    }
 
     // Initial render
     updateCounters();
