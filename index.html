@@ -311,7 +311,8 @@
                 <i data-lucide="lock" class="w-3.5 h-3.5"></i> Jabıw
               </button>
             </div>
-            <p id="cloudStatusLabel" class="text-[11px] text-white/85 mb-3 font-medium"></p>
+            <p id="cloudStatusLabel" class="text-[11px] text-white/85 mb-2 font-medium"></p>
+            <div id="cloudErrorDetail" class="hidden mb-3 px-3 py-2 rounded-xl bg-red-950/60 border border-red-400/50 text-[10px] text-red-100 font-mono break-all"></div>
             <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
               <div id="kpiProgressBar" class="h-full gold-btn rounded-full transition-all duration-300" style="width: 4%"></div>
             </div>
@@ -542,8 +543,8 @@
     let EVENTS = loadJSON('qissax_events_v2', DEFAULT_EVENTS);
     const ADMIN_IDS = [6363043543];
     // Supabase настройки для мгновенного сохранения для всех пользователей:
-    const SUPABASE_URL = 'https://sjsaqlvhxfxvkztvtlje.supabase.co/rest/v1/';       // вставьте Project URL, например: https://xxxx.supabase.co
-    const SUPABASE_ANON_KEY = 'sb_secret_1Q7i8Z_r1nMmb4hljPLVVg_s_6axyDP';  // вставьте anon / publishable key из Settings -> API
+    const SUPABASE_URL = 'https://sjsaqlvhxfxvkztvtlje.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_4dtmf-puMKuXpN8PxPRGCg_wUOZuJWz';  // вставьте anon / publishable key из Settings -> API
     const CLOUD_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
     const tgUserId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
       ? Number(tg.initDataUnsafe.user.id)
@@ -1523,11 +1524,17 @@
     }
 
     function sbHeaders(extra) {
-      return Object.assign({
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      const key = (SUPABASE_ANON_KEY || '').trim();
+      const base = {
+        'apikey': key,
         'Content-Type': 'application/json',
-      }, extra || {});
+      };
+      // Only send Authorization: Bearer for legacy JWT (eyJ...) anon keys.
+      // New sb_publishable_* keys are NOT JWTs and cause HTTP 401 if sent as Bearer token.
+      if (key && key.split('.').length === 3) {
+        base['Authorization'] = 'Bearer ' + key;
+      }
+      return Object.assign(base, extra || {});
     }
 
     function updateCloudBadge() {
@@ -1591,46 +1598,107 @@
       };
     }
 
+    function setCloudError(msg) {
+      const box = document.getElementById('cloudErrorDetail');
+      if (!box) return;
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    async function readSbError(res) {
+      try {
+        const txt = await res.text();
+        return `HTTP ${res.status}: ${txt.slice(0, 220)}`;
+      } catch (e) {
+        return `HTTP ${res.status}`;
+      }
+    }
+
     async function cloudUpsertStory(story) {
       if (!CLOUD_ENABLED) return false;
-      const base = SUPABASE_URL.replace(/\/$/, '');
-      const res = await fetch(`${base}/rest/v1/stories?on_conflict=id`, {
-        method: 'POST',
-        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-        body: JSON.stringify(storyToDb(story)),
-      });
-      return res.ok;
+      try {
+        const base = SUPABASE_URL.trim().replace(/\/$/, '');
+        const res = await fetch(`${base}/rest/v1/stories?on_conflict=id`, {
+          method: 'POST',
+          headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify(storyToDb(story)),
+        });
+        if (!res.ok) {
+          setCloudError(await readSbError(res));
+          return false;
+        }
+        setCloudError('');
+        return true;
+      } catch (err) {
+        setCloudError('Tarmaq qátesi: ' + (err && err.message ? err.message : String(err)));
+        return false;
+      }
     }
 
     async function cloudDeleteStory(id) {
       if (!CLOUD_ENABLED) return false;
-      const base = SUPABASE_URL.replace(/\/$/, '');
-      const res = await fetch(`${base}/rest/v1/stories?id=eq.${id}`, {
-        method: 'DELETE',
-        headers: sbHeaders(),
-      });
-      return res.ok;
+      try {
+        const base = SUPABASE_URL.trim().replace(/\/$/, '');
+        const res = await fetch(`${base}/rest/v1/stories?id=eq.${id}`, {
+          method: 'DELETE',
+          headers: sbHeaders(),
+        });
+        if (!res.ok) {
+          setCloudError(await readSbError(res));
+          return false;
+        }
+        setCloudError('');
+        return true;
+      } catch (err) {
+        setCloudError('Tarmaq qátesi: ' + (err && err.message ? err.message : String(err)));
+        return false;
+      }
     }
 
     async function cloudUpsertEvent(ev) {
       if (!CLOUD_ENABLED) return false;
-      const base = SUPABASE_URL.replace(/\/$/, '');
-      const res = await fetch(`${base}/rest/v1/events?on_conflict=id`, {
-        method: 'POST',
-        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-        body: JSON.stringify(eventToDb(ev)),
-      });
-      return res.ok;
+      try {
+        const base = SUPABASE_URL.trim().replace(/\/$/, '');
+        const res = await fetch(`${base}/rest/v1/events?on_conflict=id`, {
+          method: 'POST',
+          headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify(eventToDb(ev)),
+        });
+        if (!res.ok) {
+          setCloudError(await readSbError(res));
+          return false;
+        }
+        setCloudError('');
+        return true;
+      } catch (err) {
+        setCloudError('Tarmaq qátesi: ' + (err && err.message ? err.message : String(err)));
+        return false;
+      }
     }
 
     async function cloudDeleteEvent(id) {
       if (!CLOUD_ENABLED) return false;
-      const base = SUPABASE_URL.replace(/\/$/, '');
-      const res = await fetch(`${base}/rest/v1/events?id=eq.${id}`, {
-        method: 'DELETE',
-        headers: sbHeaders(),
-      });
-      return res.ok;
+      try {
+        const base = SUPABASE_URL.trim().replace(/\/$/, '');
+        const res = await fetch(`${base}/rest/v1/events?id=eq.${id}`, {
+          method: 'DELETE',
+          headers: sbHeaders(),
+        });
+        if (!res.ok) {
+          setCloudError(await readSbError(res));
+          return false;
+        }
+        setCloudError('');
+        return true;
+      } catch (err) {
+        setCloudError('Tarmaq qátesi: ' + (err && err.message ? err.message : String(err)));
+        return false;
+      }
     }
 
     async function loadFromSupabase() {
