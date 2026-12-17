@@ -1,0 +1,157 @@
+{
+  "stories": [
+    {
+      "id": 1,
+      "title": "1-qıssa: Xalilla Dawletnazarov",
+      "category": "ayyemgi",
+      "categoryLabel": "Áyyemgi gúrriń",
+      "durationSec": 1630,
+      "performer": "Xalilla Dawletnazarov",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Muzıka ásbaplarısız, taza hawaz hám intonaciya menen atqarılǵan úlgi.",
+      "text": "Bul jerge 1-shıǵarmanıń tolıq teksti jaylastırıladı."
+    },
+    {
+      "id": 2,
+      "title": "2-qıssa (úlgi №2)",
+      "category": "ayyemgi",
+      "categoryLabel": "Áyyemgi gúrriń",
+      "durationSec": 310,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Áyyemgi qaraqalpaq awızeki sóz óneriniń ekinshi sanlastırılatuǵın úlgisi.",
+      "text": "Bul jerge 2-shıǵarmanıń tolıq teksti jaylastırıladı."
+    },
+    {
+      "id": 3,
+      "title": "3-qıssa (úlgi №3)",
+      "category": "ayyemgi",
+      "categoryLabel": "Áyyemgi gúrriń",
+      "durationSec": 240,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Taza hawazdaǵı dástúriy gúrrińler toplamınan úlgi.",
+      "text": "Bul jerge 3-shıǵarmanıń teksti jaylastırıladı."
+    },
+    {
+      "id": 4,
+      "title": "4-qıssa (úlgi №4)",
+      "category": "ayyemgi",
+      "categoryLabel": "Áyyemgi gúrriń",
+      "durationSec": 295,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Eski dástan hám qıssalardıń awızeki dástúrdegi kórinisi.",
+      "text": "Bul jerge 4-shıǵarmanıń teksti jaylastırıladı."
+    },
+    {
+      "id": 5,
+      "title": "5-qıssa (úlgi №5)",
+      "category": "ayyemgi",
+      "categoryLabel": "Áyyemgi gúrriń",
+      "durationSec": 280,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Xalqımızdıń mádeniy miyrasınan tańlap alınǵan 5-úlgi.",
+      "text": "Bul jerge 5-shıǵarmanıń teksti jaylastırıladı."
+    },
+    {
+      "id": 6,
+      "title": "6-qıssa (úlgi №6)",
+      "category": "ayyemgi",
+      "categoryLabel": "Áyyemgi gúrriń",
+      "durationSec": 325,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Mektep hám licey oqıwshıları ushın qısqa túsindirmeli áyyemgi gúrriń.",
+      "text": "Bul jerge 6-shıǵarmanıń teksti jaylastırıladı."
+    },
+    {
+      "id": 7,
+      "title": "7-qıssa (úlgi №7)",
+      "category": "ayyemgi",
+      "categoryLabel": "Áyyemgi gúrriń",
+      "durationSec": 255,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Sóz sheberligi hám intonaciyaǵa súyengen 7-shıǵarma.",
+      "text": "Bul jerge 7-shıǵarmanıń teksti jaylastırıladı."
+    },
+    {
+      "id": 8,
+      "title": "8-shıǵarma (lirikalıq úlgi)",
+      "category": "lirikalıq",
+      "categoryLabel": "Lirikalıq",
+      "durationSec": 215,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "Qıssaxanlıq usılında jańasha talqılaw",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Namalı qosıqtı yamasa lirikalıq shıǵarmanı qıssaxanlıq usılına salıp atqarıw úlgisi.",
+      "text": "Bul jerge lirikalıq shıǵarmanıń teksti jaylastırıladı."
+    },
+    {
+      "id": 9,
+      "title": "9-shıǵarma (lirikalıq úlgi)",
+      "category": "lirikalıq",
+      "categoryLabel": "Lirikalıq",
+      "durationSec": 230,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "Qıssaxanlıq usılında jańasha talqılaw",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Janrdıń qanshelli bay hám erkin ekenin kórsetetuǵın akapella úlgi.",
+      "text": "Bul jerge 9-shıǵarmanıń teksti jaylastırıladı."
+    },
+    {
+      "id": 10,
+      "title": "10-shıǵarma (qıssaxanlıq úlgi)",
+      "category": "lirikalıq",
+      "categoryLabel": "Lirikalıq",
+      "durationSec": 270,
+      "performer": "Atqarıwshı belgilenbekte",
+      "source": "K. Paxratdinov miynetleri tiykarında",
+      "audioUrl": "",
+      "videoUrl": "",
+      "desc": "Toplamdı juwmaqlawshı 10-sanlı audiovizual úlgi.",
+      "text": "Bul jerge 10-shıǵarmanıń teksti jaylastırıladı."
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "title": "1-ushırasıw: Mektep oqıwshıları menen",
+      "place": "Nókis qalası (shártnama tiykarında anıqlanadı)",
+      "date": "Keste tez arada járiyalanadı",
+      "tag": "mektep_1"
+    },
+    {
+      "id": 2,
+      "title": "2-ushırasıw: Akademiyalıq licey",
+      "place": "Nókis qalası (shártnama tiykarında anıqlanadı)",
+      "date": "Keste tez arada járiyalanadı",
+      "tag": "licey_1"
+    },
+    {
+      "id": 3,
+      "title": "3-ushırasıw: Jaslar ushın ashıq keshe",
+      "place": "Orın anıqlanbaqta",
+      "date": "Keste tez arada járiyalanadı",
+      "tag": "ashıq_keshe"
+    }
+  ]
+}

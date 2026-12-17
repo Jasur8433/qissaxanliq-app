@@ -355,7 +355,7 @@
                   <input id="admStorySource" type="text" placeholder="Derek" value="K. Paxratdinov miynetleri tiykarında" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
                 </div>
                 <input id="admStoryAudioUrl" type="url" placeholder="Audio URL (MP3, ıqtiyarlı)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
-                <input id="admStoryVideoUrl" type="url" placeholder="Video URL (MP4, ıqtiyarlı)" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
+                <input id="admStoryVideoUrl" type="url" placeholder="YouTube siltemesi yamasa MP4 URL" class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none" />
                 <textarea id="admStoryDesc" rows="2" placeholder="Qısqasha túsindirme..." class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none"></textarea>
                 <textarea id="admStoryText" rows="3" placeholder="Shıǵarma teksti..." class="w-full px-3 py-2 rounded-xl bg-[#faf5e8] gold-border focus:outline-none"></textarea>
                 <button id="saveStoryBtn" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-bold shadow-sm active:scale-[0.98] transition">
@@ -428,12 +428,17 @@
               </button>
             </div>
 
-            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm space-y-2">
-              <div class="text-sm font-extrabold text-[#063830]">Rezerv kóshirme (JSON)</div>
-              <p class="text-xs text-slate-600">Shıǵarmalar hám kesheler dizimin kóshirip alıw yamasa dáslepki halatına qaytarıw.</p>
+            <div class="bg-[#fffdf7] gold-border rounded-3xl p-4 shadow-sm space-y-2.5">
+              <div class="text-sm font-extrabold text-[#063830]">Barlıq paydalanıwshılarǵa járiyalaw (data.json)</div>
+              <p class="text-xs text-slate-600">
+                Ózgerisler hámme ushın kóriniwi ushın <b>data.json</b> faylın júklep alıń hám GitHub repozitoriyge júkleń (eski fayldı almastırıń).
+              </p>
+              <button id="downloadDataJsonBtn" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i> data.json júklep alıw
+              </button>
               <div class="grid grid-cols-2 gap-2">
                 <button id="copyJsonBackupBtn" class="py-2.5 rounded-2xl bg-[#063830] text-[#e7c572] text-xs font-bold flex items-center justify-center gap-1.5">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON kóshiriw
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> JSON kóshiriw
                 </button>
                 <button id="resetDemoDataBtn" class="py-2.5 rounded-2xl bg-[#faf5e8] gold-border text-[#063830] text-xs font-bold flex items-center justify-center gap-1.5">
                   <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Qayta tiklew
@@ -460,7 +465,7 @@
           <i data-lucide="book-open" class="w-5 h-5"></i>
           <span class="text-[10px]">Joybar</span>
         </button>
-        <button id="adminTabBtn" data-tab="stats" class="tab-btn hidden flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500 font-medium">
+        <button id="adminTabBtn" data-tab="stats" style="display:none" class="tab-btn hidden flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500 font-medium">
           <i data-lucide="shield-check" class="w-5 h-5"></i>
           <span class="text-[10px]">Admin</span>
         </button>
@@ -632,6 +637,12 @@
       document.getElementById('headerSubtitle').textContent = 'Sanlı ásirdegi tiri miyras';
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.id === 'adminTabBtn' && !isAdminUser) {
+          btn.classList.add('hidden');
+          btn.classList.remove('flex');
+          btn.style.display = 'none';
+          return;
+        }
         const active = btn.dataset.tab === tabName;
         btn.className = 'tab-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl transition ' +
           (active ? 'text-[#063830] bg-[#c89632]/15 font-bold' : 'text-slate-500 font-medium');
@@ -743,6 +754,12 @@
       haptic('light');
     }
 
+    function getYouTubeEmbedUrl(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? 'https://www.youtube.com/embed/' + m[1] + '?rel=0&modestbranding=1' : null;
+    }
+
     function renderDetail() {
       const story = STORIES.find(s => s.id === state.activeStoryId);
       if (!story) return;
@@ -792,7 +809,20 @@
             ${story.audioUrl ? `<audio controls class="w-full mt-4" src="${story.audioUrl}"></audio>` : `<div class="mt-4 text-center text-[10px] text-white/65">Demo-pleer rejimi: Admin panelden MP3 siltemesi qosılsa, audio tikkeley oynaydı.</div>`}
           </div>`;
       } else if (state.detailTab === 'video') {
-        if (story.videoUrl) {
+        const ytEmbed = getYouTubeEmbedUrl(story.videoUrl);
+        if (ytEmbed) {
+          tabBody = `
+            <div class="rounded-3xl overflow-hidden bg-[#063830] shadow-md">
+              <iframe
+                class="w-full aspect-video bg-black"
+                src="${ytEmbed}"
+                title="${story.title}"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>`;
+        } else if (story.videoUrl) {
           tabBody = `
             <div class="rounded-3xl overflow-hidden bg-[#063830] shadow-md">
               <video controls class="w-full aspect-video bg-black" src="${story.videoUrl}"></video>
@@ -806,7 +836,7 @@
                 </div>
                 <div class="text-sm font-bold">${story.title} — Video jazba</div>
                 <div class="text-[11px] text-white/75 mt-1 max-w-xs">
-                  Admin panel arqalı MP4 siltemesin qossańız, video bul jerde tikkeley qoyıladı.
+                  Admin panel arqalı YouTube yamasa MP4 siltemesin qossańız, video bul jerde tikkeley qoyıladı.
                 </div>
               </div>
             </div>`;
@@ -1241,6 +1271,20 @@
       showToast('Keshe qosıldı');
     });
 
+    document.getElementById('downloadDataJsonBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({ stories: STORIES, events: EVENTS }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('data.json júklendi — GitHub repozitoriyge salıń');
+    });
+
     document.getElementById('copyJsonBackupBtn').addEventListener('click', () => {
       const backup = JSON.stringify({ stories: STORIES, events: EVENTS }, null, 2);
       copyText(backup, 'JSON rezerv kóshirme alındı');
@@ -1267,6 +1311,7 @@
         navGrid.classList.add('grid-cols-4');
       }
       if (admBtn) {
+        admBtn.style.display = '';
         admBtn.classList.remove('hidden');
         admBtn.classList.add('flex');
       }
@@ -1274,6 +1319,33 @@
       document.getElementById('adminLockCard').classList.add('hidden');
       document.getElementById('adminWorkspace').classList.remove('hidden');
       renderAdminLists();
+    } else {
+      const admBtn = document.getElementById('adminTabBtn');
+      const admView = document.getElementById('view-stats');
+      if (admBtn) admBtn.remove();
+      if (admView) admView.remove();
+    }
+
+    async function loadSharedData() {
+      // Load shared catalog from ./data.json hosted alongside index.html
+      if (window.location.protocol === 'file:' || !window.fetch) return;
+      try {
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.stories) && data.stories.length > 0) {
+          STORIES = data.stories;
+        }
+        if (Array.isArray(data.events)) {
+          EVENTS = data.events;
+        }
+        updateCounters();
+        renderStories();
+        renderEvents();
+        if (isAdminUser) renderAdminLists();
+      } catch (e) {
+        // Fallback silently to localStorage / DEFAULT_STORIES if data.json is absent
+      }
     }
 
     // Initial render
@@ -1282,6 +1354,7 @@
     renderEvents();
     updateDeepLink();
     lucide.createIcons();
+    loadSharedData();
   </script>
 </body>
 </html>
